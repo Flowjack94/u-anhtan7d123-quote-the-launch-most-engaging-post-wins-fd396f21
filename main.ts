@@ -7,6 +7,8 @@
 // recorded in this repository — into /output, where the gate reads it.
 // The house reads the post's counts from X itself; nothing this program
 // writes about the post is scored.
+// The payload is validated as JSON with a non-empty url before the copy,
+// so a malformed POST.json fails loudly instead of being copied blindly.
 //
 // Run outside the grader's container with:
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
@@ -39,6 +41,10 @@ try {
 }
 if (typeof (parsed as { url?: unknown }).url !== 'string') {
   console.error('POST.json has no string url field');
+  process.exit(1);
+}
+if ((parsed as { url?: string }).url.trim().length === 0) {
+  console.error('POST.json url is empty');
   process.exit(1);
 }
 
