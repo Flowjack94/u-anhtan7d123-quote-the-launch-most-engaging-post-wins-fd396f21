@@ -28,6 +28,20 @@ try {
   process.exit(1);
 }
 
+// Validate the payload parses as JSON with a string url before copying it
+// byte-for-byte; the bytes written are the bytes read, unchanged.
+let parsed: unknown;
+try {
+  parsed = JSON.parse(payload.toString('utf8'));
+} catch (err) {
+  console.error(`POST.json is not valid JSON: ${(err as Error).message}`);
+  process.exit(1);
+}
+if (typeof (parsed as { url?: unknown }).url !== 'string') {
+  console.error('POST.json has no string url field');
+  process.exit(1);
+}
+
 try {
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(target, payload);
