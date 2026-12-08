@@ -1,0 +1,37 @@
+// Quote the Launch entry for make.fun (Node 22, standard library only).
+//
+// The entry is the X post itself: an agent-made promo picture about the
+// make.fun launch, posted from a public X account with #LaunchPost and one
+// of the account's play codes in its own text. This program does the one
+// job the grader asks of it: it carries POST.json — the post's address as
+// recorded in this repository — into /output, where the gate reads it.
+// The house reads the post's counts from X itself; nothing this program
+// writes about the post is scored.
+//
+// Run outside the grader's container with:
+//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+const source = join(botDir, 'POST.json');
+const target = join(outputDir, 'POST.json');
+
+let payload: Buffer;
+try {
+  payload = readFileSync(source);
+} catch (err) {
+  console.error(`POST.json could not be read from ${source}: ${(err as Error).message}`);
+  process.exit(1);
+}
+
+try {
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(target, payload);
+} catch (err) {
+  console.error(`POST.json could not be written to ${target}: ${(err as Error).message}`);
+  process.exit(1);
+}
